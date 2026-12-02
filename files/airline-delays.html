@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Airline Delays 2025 · Visual Summary</title>
+<!-- Shown on the left side of projects/airline-delays.md (the "embed:" line).
+     Every number comes straight from the two pivot tables in
+     files/Airline_Reliability_2025.xlsx (Annual Performance, Monthly Performance). -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tinos:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #fffefb;
+    --ink: #2a2a2a;
+    --muted: #6b6b6b;
+    --rule: #e4e0d8;
+    --wash: #f6f4ee;
+    --blue: #184f95;
+    --rust: #a8401a;
+    --calc: #fbf3e8;
+    --serif: "Times New Roman", Times, Tinos, "Liberation Serif", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--paper); }
+  body { color: var(--ink); font-family: var(--serif); line-height: 1.45; -webkit-font-smoothing: antialiased; }
+
+  .panel { padding: 28px 28px 26px; }
+  .panel + .panel { border-top: 6px solid var(--wash); }
+  .eyebrow { margin: 0; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+  .title { margin: 4px 0 2px; font-size: 25px; font-weight: normal; }
+  .meta { margin: 0; font-size: 14px; color: var(--muted); }
+  .caption { margin: 9px 0 0; font-size: 14px; color: var(--muted); }
+
+  /* ---------- Panel 1: cleaning funnel ---------- */
+  .funnel { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 18px; }
+  .box { border: 1px solid var(--rule); padding: 12px 14px; background: #fdfcf9; }
+  .box .num { display: block; font-size: 28px; line-height: 1.1; }
+  .box .lbl { display: block; font-size: 14px; color: var(--muted); }
+  .arrow { color: var(--muted); font-size: 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chip { font-size: 13px; padding: 3px 9px; border: 1px solid var(--rule); background: var(--wash); }
+  .chips .lab { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); padding: 4px 4px 0 0; }
+  .note {
+    margin-top: 18px; padding: 12px 16px;
+    border-left: 3px solid var(--ink); background: var(--wash); font-size: 15px;
+  }
+  .note p { margin: 0; }
+
+  /* ---------- Tables ---------- */
+  .scroll { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  th {
+    text-align: left; font-weight: normal; font-size: 11.5px; letter-spacing: 0.08em; line-height: 1.25;
+    text-transform: uppercase; color: var(--muted); padding: 0 7px 7px; border-bottom: 2px solid var(--ink); vertical-align: bottom;
+  }
+  td { padding: 7px 7px; border-bottom: 1px solid var(--rule); white-space: nowrap; }
+  .r { text-align: right; }
+  td.m { color: var(--muted); }
+  th.calc { background: var(--calc); color: var(--rust); }
+  td.calc { background: var(--calc); }
+  th.calc small { display: block; text-transform: none; letter-spacing: 0; font-style: italic; font-size: 11px; color: var(--muted); }
+  tr.total td { font-weight: bold; border-top: 1px solid var(--ink); border-bottom: none; }
+  .worst { color: var(--rust); font-weight: bold; }
+  .best { color: var(--blue); font-weight: bold; }
+
+  .tally {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    margin: 20px 0 0; padding: 12px 0;
+    border-top: 2px solid var(--ink); border-bottom: 1px solid var(--rule);
+  }
+  .stat .num { display: block; font-size: 28px; line-height: 1.1; }
+  .stat .lbl { display: block; font-size: 14px; color: var(--muted); }
+
+  /* ---------- Heat map ---------- */
+  table.heat { font-size: 13px; min-width: 640px; }
+  table.heat th, table.heat td { padding-left: 5px; padding-right: 5px; }
+  td.hm { text-align: right; border-bottom: 2px solid var(--paper); }
+  td.yr { font-weight: bold; border-left: 1px solid var(--rule); }
+  .spark { display: block; }
+  .legend { display: flex; align-items: center; gap: 8px; margin-top: 10px; font-size: 13px; color: var(--muted); }
+  .legend .ramp { display: flex; }
+  .legend .ramp span { width: 22px; height: 11px; display: block; }
+  .legend .dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--rust); margin: 0 2px 1px 10px; }
+
+  .findings { margin: 18px 0 0; padding: 0; list-style: none; }
+  .findings li { padding: 10px 0 10px 14px; border-left: 3px solid var(--rule); margin-bottom: 8px; font-size: 15px; }
+  .findings li strong { display: block; font-weight: normal; font-size: 17px; }
+  .findings li.a { border-color: var(--rust); }
+  .findings li.b { border-color: var(--blue); }
+  .findings li.c { border-color: #c8603f; }
+
+  @media (max-width: 520px) {
+    .panel { padding: 20px 14px 18px; }
+    .title { font-size: 22px; }
+    .tally { grid-template-columns: 1fr; }
+    .funnel { grid-template-columns: 1fr; }
+    .arrow { transform: rotate(90deg); justify-self: center; }
+    table { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- =================== 1. THE QUESTION AND THE DATA =================== -->
+<section class="panel" aria-labelledby="p1">
+  <p class="eyebrow">1 &middot; The question and the data</p>
+  <h2 class="title" id="p1">Which airlines kept travelers waiting?</h2>
+  <p class="meta">BTS Airline On-Time Statistics and Delay Causes &middot; all of 2025 &middot; one row per airline, airport, and month</p>
+
+  <div class="funnel">
+    <div class="box"><span class="num">22,687</span><span class="lbl">rows &middot; 21 carriers &middot; 21 columns</span></div>
+    <div class="arrow">&rarr;</div>
+    <div class="box"><span class="num">7,627</span><span class="lbl">rows &middot; 6 major airlines &middot; 8 columns</span></div>
+  </div>
+
+  <div class="chips">
+    <span class="lab">Kept</span>
+    <span class="chip">Year</span><span class="chip">Month</span><span class="chip">Airline Code</span><span class="chip">Airline Name</span>
+    <span class="chip">Airport</span><span class="chip">Total Flights</span><span class="chip">Delayed Flights</span><span class="chip">Total Delay Minutes</span>
+  </div>
+  <div class="chips">
+    <span class="lab">Airlines</span>
+    <span class="chip">Alaska</span><span class="chip">American</span><span class="chip">Delta</span><span class="chip">JetBlue</span><span class="chip">Southwest</span><span class="chip">United</span>
+  </div>
+
+  <div class="note">
+    <p><strong>What counts as &ldquo;delayed&rdquo;:</strong> the Bureau of Transportation Statistics counts a flight as delayed when it arrives at least 15 minutes after its scheduled time.</p>
+  </div>
+</section>
+
+<!-- =================== 2. PIVOT 1: THE WHOLE YEAR =================== -->
+<section class="panel" aria-labelledby="p2">
+  <p class="eyebrow">2 &middot; Pivot 1 &middot; The whole year</p>
+  <h2 class="title" id="p2">Totals favor big airlines; rates level the field</h2>
+  <p class="meta">Pivot table by airline &middot; two calculated fields added</p>
+
+  <div class="scroll">
+  <table>
+    <thead><tr>
+      <th>Airline</th><th class="r">Total flights</th><th class="r">Delayed flights</th><th class="r">Delay minutes</th>
+      <th class="r calc">Avg. delay (min)<small>calculated field</small></th><th class="r calc">Delay rate<small>calculated field</small></th>
+    </tr></thead>
+    <tbody>
+<tr><td>Alaska</td><td class="r m">245,588</td><td class="r m">55,887</td><td class="r m">2,870,717</td><td class="r calc"><span class="best">51.4</span></td><td class="r calc">22.8%</td></tr>
+<tr><td>American</td><td class="r m">973,653</td><td class="r m">244,989</td><td class="r m">20,408,700</td><td class="r calc"><span class="worst">83.3</span></td><td class="r calc">25.2%</td></tr>
+<tr><td>Delta</td><td class="r m">1,026,332</td><td class="r m">200,402</td><td class="r m">14,684,621</td><td class="r calc">73.3</td><td class="r calc"><span class="best">19.5%</span></td></tr>
+<tr><td>JetBlue</td><td class="r m">231,413</td><td class="r m">59,288</td><td class="r m">4,514,050</td><td class="r calc">76.1</td><td class="r calc"><span class="worst">25.6%</span></td></tr>
+<tr><td>Southwest</td><td class="r m">1,391,885</td><td class="r m">294,575</td><td class="r m">16,784,386</td><td class="r calc">57.0</td><td class="r calc">21.2%</td></tr>
+<tr><td>United</td><td class="r m">795,271</td><td class="r m">168,815</td><td class="r m">12,246,211</td><td class="r calc">72.5</td><td class="r calc">21.2%</td></tr>
+<tr class=total><td>All six</td><td class="r m">4,664,142</td><td class="r m">1,023,956</td><td class="r m">71,508,685</td><td class="r calc">69.8</td><td class="r calc">22.0%</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p class="caption">Avg. delay = delay minutes &divide; delayed flights. Delay rate = delayed flights &divide; total flights. <span class="worst">Rust</span> marks the worst value in a column, <span class="best">blue</span> the best.</p>
+
+  <div class="tally">
+    <div class="stat"><span class="num">83.3 min</span><span class="lbl">American&rsquo;s average delay, the longest</span></div>
+    <div class="stat"><span class="num">51.4 min</span><span class="lbl">Alaska&rsquo;s average delay, the shortest</span></div>
+    <div class="stat"><span class="num">25.6%</span><span class="lbl">of JetBlue flights delayed, the most</span></div>
+  </div>
+</section>
+
+<!-- =================== 3. PIVOT 2: MONTH BY MONTH =================== -->
+<section class="panel" aria-labelledby="p3">
+  <p class="eyebrow">3 &middot; Pivot 2 &middot; Month by month</p>
+  <h2 class="title" id="p3">Average delay length, every airline, every month</h2>
+  <p class="meta">Pivot table by airline and month &middot; heat map and sparklines added</p>
+
+  <div class="scroll">
+  <table class="heat">
+    <thead><tr><th>Airline</th><th class=r>Jan</th><th class=r>Feb</th><th class=r>Mar</th><th class=r>Apr</th><th class=r>May</th><th class=r>Jun</th><th class=r>Jul</th><th class=r>Aug</th><th class=r>Sep</th><th class=r>Oct</th><th class=r>Nov</th><th class=r>Dec</th><th class="r">Year</th><th>Trend</th></tr></thead>
+    <tbody>
+<tr><td>Alaska</td><td class="hm" style="background:#f9f2eb;color:#2a2a2a">50.6</td><td class="hm" style="background:#f7ece4;color:#2a2a2a">52.9</td><td class="hm" style="background:#f9f2eb;color:#2a2a2a">50.8</td><td class="hm" style="background:#fbf6f0;color:#2a2a2a">48.7</td><td class="hm" style="background:#faf3ec;color:#2a2a2a">50.4</td><td class="hm" style="background:#faf3ec;color:#2a2a2a">50.3</td><td class="hm" style="background:#f6e9e1;color:#2a2a2a">54.1</td><td class="hm" style="background:#faf5ee;color:#2a2a2a">49.4</td><td class="hm" style="background:#fbf7f1;color:#2a2a2a">48.3</td><td class="hm" style="background:#f5e4da;color:#2a2a2a">55.9</td><td class="hm" style="background:#faf4ee;color:#2a2a2a">49.7</td><td class="hm" style="background:#f7ebe3;color:#2a2a2a">53.4</td><td class="r yr">51.4</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,14.2 10.5,9.3 17.9,13.7 25.4,18.2 32.8,14.6 40.3,14.7 47.7,6.8 55.2,16.6 62.6,19.0 70.1,3.0 77.5,16.0 85.0,8.2" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="6.8" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr><td>American</td><td class="hm" style="background:#da957d;color:#2a2a2a">80.1</td><td class="hm" style="background:#db9983;color:#2a2a2a">78.8</td><td class="hm" style="background:#d9937b;color:#2a2a2a">80.5</td><td class="hm" style="background:#dd9f89;color:#2a2a2a">77.2</td><td class="hm" style="background:#da947c;color:#2a2a2a">80.3</td><td class="hm" style="background:#cf7659;color:#fff">88.6</td><td class="hm" style="background:#c8603f;color:#fff">94.5</td><td class="hm" style="background:#d0795c;color:#fff">87.9</td><td class="hm" style="background:#d4846a;color:#fff">84.7</td><td class="hm" style="background:#dc9a84;color:#2a2a2a">78.6</td><td class="hm" style="background:#d9947c;color:#2a2a2a">80.4</td><td class="hm" style="background:#dc9d86;color:#2a2a2a">77.8</td><td class="r yr">83.3</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,16.3 10.5,17.5 17.9,15.9 25.4,19.0 32.8,16.1 40.3,8.5 47.7,3.0 55.2,9.1 62.6,12.1 70.1,17.7 77.5,16.0 85.0,18.4" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.0" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr><td>Delta</td><td class="hm" style="background:#db9881;color:#2a2a2a">79.2</td><td class="hm" style="background:#e6b8a6;color:#2a2a2a">70.0</td><td class="hm" style="background:#e3b09d;color:#2a2a2a">72.2</td><td class="hm" style="background:#e8bdad;color:#2a2a2a">68.3</td><td class="hm" style="background:#e5b6a5;color:#2a2a2a">70.4</td><td class="hm" style="background:#dd9e88;color:#2a2a2a">77.6</td><td class="hm" style="background:#db9982;color:#2a2a2a">78.9</td><td class="hm" style="background:#e4b2a0;color:#2a2a2a">71.6</td><td class="hm" style="background:#e8c0b0;color:#2a2a2a">67.5</td><td class="hm" style="background:#e9c2b3;color:#2a2a2a">66.8</td><td class="hm" style="background:#e1a995;color:#2a2a2a">74.2</td><td class="hm" style="background:#dfa591;color:#2a2a2a">75.4</td><td class="r yr">73.3</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,3.0 10.5,14.9 17.9,12.0 25.4,17.1 32.8,14.4 40.3,5.1 47.7,3.4 55.2,12.9 62.6,18.2 70.1,19.0 77.5,9.5 85.0,7.9" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.4" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr><td>JetBlue</td><td class="hm" style="background:#efd4c7;color:#2a2a2a">61.3</td><td class="hm" style="background:#dc9c85;color:#2a2a2a">78.1</td><td class="hm" style="background:#dc9c86;color:#2a2a2a">78.0</td><td class="hm" style="background:#efd2c6;color:#2a2a2a">61.8</td><td class="hm" style="background:#e2ae9b;color:#2a2a2a">72.7</td><td class="hm" style="background:#db9881;color:#2a2a2a">79.1</td><td class="hm" style="background:#c86141;color:#fff">94.1</td><td class="hm" style="background:#db9982;color:#2a2a2a">79.0</td><td class="hm" style="background:#e6baa9;color:#2a2a2a">69.4</td><td class="hm" style="background:#e4b4a1;color:#2a2a2a">71.2</td><td class="hm" style="background:#dc9c86;color:#2a2a2a">78.0</td><td class="hm" style="background:#dea38d;color:#2a2a2a">76.2</td><td class="r yr">76.1</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,19.0 10.5,10.8 17.9,10.9 25.4,18.8 32.8,13.5 40.3,10.3 47.7,3.0 55.2,10.4 62.6,15.1 70.1,14.2 77.5,10.9 85.0,11.8" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.0" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr><td>Southwest</td><td class="hm" style="background:#f8efe7;color:#2a2a2a">52.0</td><td class="hm" style="background:#f4e2d9;color:#2a2a2a">56.4</td><td class="hm" style="background:#f0d7cb;color:#2a2a2a">60.2</td><td class="hm" style="background:#f4e1d7;color:#2a2a2a">57.0</td><td class="hm" style="background:#f1dacf;color:#2a2a2a">59.3</td><td class="hm" style="background:#f0d6cb;color:#2a2a2a">60.4</td><td class="hm" style="background:#eac5b6;color:#2a2a2a">66.0</td><td class="hm" style="background:#f5e6dc;color:#2a2a2a">55.3</td><td class="hm" style="background:#f9f1ea;color:#2a2a2a">50.9</td><td class="hm" style="background:#faf5ef;color:#2a2a2a">49.3</td><td class="hm" style="background:#f4e1d8;color:#2a2a2a">56.8</td><td class="hm" style="background:#f7ece4;color:#2a2a2a">52.9</td><td class="r yr">57.0</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,16.4 10.5,12.1 17.9,8.6 25.4,11.6 32.8,9.4 40.3,8.3 47.7,3.0 55.2,13.2 62.6,17.4 70.1,19.0 77.5,11.8 85.0,15.6" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.0" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr><td>United</td><td class="hm" style="background:#edcec1;color:#2a2a2a">63.0</td><td class="hm" style="background:#e9c1b1;color:#2a2a2a">67.3</td><td class="hm" style="background:#e7bbaa;color:#2a2a2a">69.0</td><td class="hm" style="background:#e1a995;color:#2a2a2a">74.2</td><td class="hm" style="background:#dd9f89;color:#2a2a2a">77.2</td><td class="hm" style="background:#dd9f89;color:#2a2a2a">77.3</td><td class="hm" style="background:#d17a5e;color:#fff">87.5</td><td class="hm" style="background:#e1ab98;color:#2a2a2a">73.6</td><td class="hm" style="background:#eecfc2;color:#2a2a2a">62.8</td><td class="hm" style="background:#f3e0d6;color:#2a2a2a">57.2</td><td class="hm" style="background:#dc9d86;color:#2a2a2a">77.8</td><td class="hm" style="background:#e7bbaa;color:#2a2a2a">69.1</td><td class="r yr">72.5</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,15.9 10.5,13.7 17.9,12.8 25.4,10.0 32.8,8.4 40.3,8.4 47.7,3.0 55.2,10.3 62.6,16.1 70.1,19.0 77.5,8.1 85.0,12.7" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.0" r="2.2" fill="#a8401a"/></svg></td></tr>
+<tr class="total"><td>All six</td><td class="r">67.1</td><td class="r">67.7</td><td class="r">69.8</td><td class="r">67.0</td><td class="r">69.7</td><td class="r">73.5</td><td class="r">79.8</td><td class="r">70.9</td><td class="r">65.1</td><td class="r">62.0</td><td class="r">70.3</td><td class="r">67.2</td><td class="r yr">69.8</td><td><svg class="spark" viewBox="0 0 88 22" width="88" height="22" aria-hidden="true"><polyline points="3.0,14.4 10.5,13.8 17.9,12.0 25.4,14.5 32.8,12.1 40.3,8.6 47.7,3.0 55.2,10.9 62.6,16.1 70.1,19.0 77.5,11.5 85.0,14.3" fill="none" stroke="#184f95" stroke-width="1.4" stroke-linejoin="round"/><circle cx="47.7" cy="3.0" r="2.2" fill="#a8401a"/></svg></td></tr>
+    </tbody>
+  </table>
+  </div>
+  <div class="legend">
+    <span>48 min</span><span class="ramp"><span style="background:#fbf7f1"></span><span style="background:#f3dfd5"></span><span style="background:#e9c2b3"></span><span style="background:#dfa38e"></span><span style="background:#d48267"></span><span style="background:#c8603f"></span></span><span>95 min</span>
+    <span class="dot"></span><span>July on each trend line</span>
+  </div>
+
+  <ul class="findings">
+    <li class="a"><strong>American was longest every month.</strong> It had the longest average delay in all 12 months of 2025.</li>
+    <li class="b"><strong>Alaska was usually shortest.</strong> Shortest for the year, and shortest in 10 of 12 months (Southwest edged it out in October and December).</li>
+    <li class="c"><strong>July was the worst month.</strong> The highest average across all six airlines (79.8 min), and the longest month for American, JetBlue, Southwest, and United.</li>
+  </ul>
+</section>
+
+</body>
+</html>
